@@ -60,10 +60,13 @@ function find(id){for(const k in S)for(const e of S[k])if(e[0]==id)return e}
 const RL={c:["◊","Común"],u:["◊◊","Poco común"],r:["◊◊◊","Rara"],d:["◊◊◊◊","Doble rara"],a:["☆","Art Rare"],s:["☆☆","Super Rare"],p:["☆☆","Special Art Rare"],i:["☆☆☆","Immersive Rare"],h:["✵","Shiny"],j:["✵✵","Shiny Super Rare"],k:["♛","Crown Rare"]};
 function col(id,n){const h=(id.charCodeAt(0)*53+n*37)%360;return`linear-gradient(145deg,hsl(${h},60%,45%),hsl(${(h+50)%360},60%,25%))`}
 const TG=["A1","A1a","A2","A2a","A2b","A3","A3a","A3b","A4","A4a","B1","B1a","B2","B2a","PA"];
-const img=(id,n,q)=>TG.includes(id)&&n<=(id=="PA"?100:999)?"https://assets.tcgdex.net/en/tcgp/"+(id[0]=="P"?"P-"+id[1]:id)+"/"+String(n).padStart(3,"0")+"/"+q+".webp":"data:,";
+const TQ=(id,n,q)=>TG.includes(id)&&n<=(id=="PA"?100:999)?"https://assets.tcgdex.net/en/tcgp/"+(id[0]=="P"?"P-"+id[1]:id)+"/"+String(n).padStart(3,"0")+"/"+q+".webp":null;
+const X=(id,n,q)=>"https://cdn.pokemon-tcg.exchange/images/"+(q=="low"?"thumbnails":"cards-by-set")+"/"+({PA:"PROMO-A",PB:"PROMO-B",PC:"PROMO-C"}[id]||id)+"/"+n+".webp";
+const img=(id,n,q)=>TQ(id,n,q)||X(id,n,q);
+function ie(el,id,n,q){if(el.dataset.f||!TQ(id,n,q)){el.remove();return}el.dataset.f=1;el.src=X(id,n,q)}
 function cards(id){const e=find(id);bar("");let c=cnt[id]||(cnt[id]={});
  V.innerHTML=`<div id="hdr"><b>${e[1]}</b><div id="cc" onclick="rb('${id}')"></div><div id="rbx"></div></div><div class="grid" id="g"></div>`;
- document.getElementById("g").innerHTML=Array.from({length:e[2]},(_,i)=>{const n=i+1;return`<div class="cell"><div class="cd" id="c${n}" style="background:${col(id,n)}" onclick="big('${id}',${n})"><span>${n}</span><img loading="lazy" alt="" src="${img(id,n,'low')}" onerror="this.remove()"><span class="bd" id="b${n}" hidden></span></div><div class="ctl">${mode=="r"?`<button class="plus" onclick="ch('${id}',${n},1)">+</button>`:'<span></span>'}<span>${String(n).padStart(3,"0")}</span>${mode=="r"?`<button class="minus" onclick="ch('${id}',${n},-1)">−</button>`:'<span></span>'}</div></div>`}).join("");
+ document.getElementById("g").innerHTML=Array.from({length:e[2]},(_,i)=>{const n=i+1;return`<div class="cell"><div class="cd" id="c${n}" style="background:${col(id,n)}" onclick="big('${id}',${n})"><span>${n}</span><img loading="lazy" alt="" src="${img(id,n,'low')}" onerror="ie(this,'${id}',${n},'low')"><span class="bd" id="b${n}" hidden></span></div><div class="ctl">${mode=="r"?`<button class="plus" onclick="ch('${id}',${n},1)">+</button>`:'<span></span>'}<span>${String(n).padStart(3,"0")}</span>${mode=="r"?`<button class="minus" onclick="ch('${id}',${n},-1)">−</button>`:'<span></span>'}</div></div>`}).join("");
  for(let n=1;n<=e[2];n++)paint(id,n);cc(id)}
 function paint(id,n){const el=document.getElementById("c"+n);if(!el)return;const k=(cnt[id]||{})[n]||0;el.classList.toggle("on",k>0);const b=document.getElementById("b"+n);b.hidden=k<1;b.textContent="×"+k}
 function cc(id){const e=find(id);document.getElementById("cc").textContent=have(id)+" / "+e[2]}
@@ -72,7 +75,7 @@ function rb(id,keep){const b=document.getElementById("rbx"),e=find(id);if(b.inne
  const t={},o={},s=RC[id];for(let n=1;n<=e[2];n++){const r=s[n-1];t[r]=(t[r]||0)+1;if(((cnt[id]||{})[n]||0)>0)o[r]=(o[r]||0)+1}
  b.innerHTML='<div class="pop">'+Object.keys(RL).filter(r=>t[r]).map(r=>`<p><span>${RL[r][0]} ${RL[r][1]}</span><b>${o[r]||0} / ${t[r]}</b></p>`).join("")+"</div>"}
 const B=document.getElementById("big"),BC=document.getElementById("bc");
-function big(id,n){const k=(cnt[id]||{})[n]||0;BC.style.filter=k>0?"none":"grayscale(1) brightness(.7)";BC.style.background=col(id,n);BC.innerHTML=`<span>${n}</span><img alt="" src="${img(id,n,'high')}" onerror="this.remove()">`+(k>0?`<span class="bd" style="font-size:18px;right:12px;bottom:12px">×${k}</span>`:"");B.style.display="flex";BC.style.transition="none";BC.style.transform=""}
+function big(id,n){const k=(cnt[id]||{})[n]||0;BC.style.filter=k>0?"none":"grayscale(1) brightness(.7)";BC.style.background=col(id,n);BC.innerHTML=`<span>${n}</span><img alt="" src="${img(id,n,'high')}" onerror="ie(this,'${id}',${n},'high')">`+(k>0?`<span class="bd" style="font-size:18px;right:12px;bottom:12px">×${k}</span>`:"");B.style.display="flex";BC.style.transition="none";BC.style.transform=""}
 function tilt(ev){BC.style.transition="transform .08s";const r=BC.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;BC.style.transform=`rotateY(${x*50}deg) rotateX(${-y*50}deg)`;BC.style.setProperty("--sx",(50+x*100)+"%")}
 B.addEventListener("pointermove",tilt);B.addEventListener("pointerdown",tilt);
 const rel=()=>{BC.style.transition="transform .45s cubic-bezier(.2,.8,.2,1)";BC.style.transform="rotateY(0) rotateX(0)";BC.style.setProperty("--sx","50%")};["pointerup","pointercancel","pointerleave"].forEach(t=>B.addEventListener(t,rel));
