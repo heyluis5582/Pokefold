@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokefold · limpiar versión guardada</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1b1b22;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+a{display:inline-block;margin-top:22px;padding:16px 28px;border-radius:16px;background:#c62828;color:#fff;font-weight:700;text-decoration:none}</style></head>
+<body><div><h2 id="t">Limpiando…</h2><p id="m">Esto solo borra la copia guardada de la app. Tus cartas registradas no se tocan.</p><a id="b" href="./" hidden>Abrir Pokefold</a></div>
+<script>
+(async()=>{
+ let n=0;
+ try{
+  if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){await r.unregister();n++}}
+  if(window.caches){const ks=await caches.keys();for(const k of ks){if(k.startsWith("pokefold-shell")){await caches.delete(k);n++}}}
+  document.getElementById("t").textContent="Listo ✔";
+  document.getElementById("m").textContent="Se limpió la versión guardada ("+n+" elementos). Abre Pokefold con internet y debe salir la versión nueva. Tus cartas siguen ahí.";
+ }catch(e){
+  document.getElementById("t").textContent="No se pudo limpiar";
+  document.getElementById("m").textContent="Cierra el navegador, ábrelo de nuevo e inténtalo otra vez.";
+ }
+ document.getElementById("b").hidden=false;
+})();
+</script></body></html>
