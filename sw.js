@@ -1,4 +1,4 @@
-const SH="pokefold-shell-v11",IM="pokefold-img-v2",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","reverso-pocket.webp","reverso-global.webp","reverso-jp.webp"];
+const SH="pokefold-shell-v12",IM="pokefold-img-v2",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","reverso-pocket.webp","reverso-global.webp","reverso-jp.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(SH).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:"reload"})).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(clients.claim())});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
